@@ -63,7 +63,7 @@ def walk_strings(obj, path=""):
             yield from walk_strings(v, f"{path}[{i}]")
     elif isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("slug", "shot", "bg", "outWipe", "framesDir", "color", "theme", "motion"):
+            if k in ("slug", "shot", "bg", "outWipe", "framesDir", "color", "theme", "motion", "vo", "voice"):
                 continue
             yield from walk_strings(v, f"{path}.{k}" if path else k)
 
@@ -119,8 +119,9 @@ def validate_file(path: str):
         bgs.append(bg)
 
         dur = b.get("dur")
-        if dur is not None and (not isinstance(dur, (int, float)) or dur < 1.5 or dur > 12.0):
-            errors.append(f"{tag} ({stype}): dur 建议在 1.5~12.0 秒，收到 {dur!r}")
+        max_dur = 20.0 if (b.get("vo") or "").strip() else 12.0
+        if dur is not None and (not isinstance(dur, (int, float)) or dur < 1.5 or dur > max_dur):
+            errors.append(f"{tag} ({stype}): dur 建议在 1.5~{max_dur:.1f} 秒，收到 {dur!r}")
 
         # Per-shot strict slot & typography overflow checks
         if stype == "v3_hook":

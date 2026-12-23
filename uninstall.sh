@@ -77,9 +77,11 @@ done
 echo "-> [2/4] 清理专属缓存与临时渲染产物（.cache / build / out / __pycache__）..."
 for p in \
   "$INSTALL_DIR/.cache" \
+  "$INSTALL_DIR/models" \
   "$INSTALL_DIR/studio/build" \
   "$INSTALL_DIR/studio/out" \
-  "$INSTALL_DIR/studio/engine/__pycache__"
+  "$INSTALL_DIR/studio/engine/__pycache__" \
+  "$INSTALL_DIR/studio/voice/__pycache__"
 do
   if [ -e "$p" ]; then
     rm -rf "$p"

@@ -1,6 +1,6 @@
 ---
 name: story-motion-studio
-description: 一键安装即用的确定性 AI 视频制作技能：输入任意主题、文章、论文、参考视频或网页内容，先由制作人选定模板与分镜方案，自动完成剧本编写、8 帧无头浏览器硬质检、1080p30 渲染（支持单镜 SHA-256 增量快渲）、物理 Foley 配乐，并在交付前执行「3 时刻审片图 + 六维定性自我审片闭环」与「多轮交互打磨（v1→v2→定稿）」，逐帧确定一致。
+description: 一键安装即用的确定性 AI 视频制作技能：输入任意主题、文章、论文、参考视频或网页内容，先由制作人选定模板与分镜方案，自动完成剧本编写、AI 配音与声学谷精准字幕对齐（可选默认开启或给已有 MP4 一键配音）、8 帧无头浏览器硬质检、1080p30 渲染（支持单镜 SHA-256 增量快渲）、物理 Foley 配乐自动闪避，并在交付前执行「3 时刻审片图 + 六维定性自我审片闭环」与「多轮交互打磨（v1→v2→定稿）」，逐帧确定一致。
 ---
 
 # story-motion-studio · 三门禁·制作人共创 AI 视频制作技能
@@ -45,15 +45,35 @@ description: 一键安装即用的确定性 AI 视频制作技能：输入任意
 
 1. **严禁凭记忆瞎猜字段名**：写剧本前，先读取所选模板对应的 `<SKILL_DIR>/studio/scenes/<shot>__*.json` 示例文件以及 `<SKILL_DIR>/studio/schema/v3_film.schema.json`，确认精确槽位名和字数预算。
 2. 将剧本写入 `<SKILL_DIR>/studio/content/<slug>.json`，遵守红线：
-   - **画风锁定单一家族**（不把 `fast-launch` 与 `brik-v3` 或卡通元素与写实摄影生硬混拼）。
-   - 默认中文屏幕讲解、**无旁白配音**、16:9（`1920×1080`）、`30fps`、**所有画面文字严禁末尾中文句号（`。`）**。
+   - **默认画风锁定单一家族**（不把 `fast-launch` 与 `brik-v3` 或卡通元素与写实摄影生硬混拼）。
+   - 默认中文屏幕讲解、16:9（`1920×1080`）、`30fps`、**所有画面文字严禁末尾中文句号（`。`）**。
+   - **需要 AI 配音 + 同步字幕时**（用户 prompt 提到配音、口播、解说、旁白或字幕）：直接在剧本顶层加入 `"voice": {"provider":"edge","speaker":"男声","speed":1.05,"burnSubs":true}`，并在每个镜头里写 `"vo": "本镜口播文案。"`（口播字段允许句尾句号，自动过发音词典清洗）。音色别名支持：`男声`/`沉稳`、`女声`/`知性`、`解说`/`新闻`、`温暖女声`；也可通过 `--voice` / `--provider` 覆盖，`--no-vo` 关配音，`--no-subs` 关硬字幕。
+   - **用户只需要无声屏幕讲解版时**：省略 `vo` 字段即可，行为完全保持纯净 Foley 配乐。
    - 相邻镜头注意撞色交替（避免连续 3 镜相同底色）。
 3. 在 `<SKILL_DIR>/studio` 执行校验与首轮出片（带版本号 `--ver v1`）：
    ```bash
    python engine/validate.py content/<slug>.json
    python engine/compose_v3.py content/<slug>.json --ver v1
    ```
-   > 引擎会自动完成：逐镜 `qa.mjs` 8 帧硬质检 → 逐帧 1080p30 渲染（附 SHA-256 增量缓存）→ Foley 配乐封装 → 自动输出 `out/compose_<slug>_sheet.png`、**3 时刻审片图 `out/compose_<slug>_audit.png`** 与 **自动审片单 `out/compose_<slug>_review.md`**。
+   > 引擎会自动完成：若含 `vo` 先跑 Audio-First 配音定镜长 → 逐镜 `qa.mjs` 8 帧硬质检 → 逐帧 1080p30 渲染（附 SHA-256 增量缓存）→ Foley 配乐与人声自动闪避混音 → 声学能量谷吸附生成 SRT/ASS 并按分辨率/系统自适应字体硬烧录字幕 → 自动输出 `out/compose_<slug>_sheet.png`、**3 时刻审片图 `out/compose_<slug>_audit.png`**、**自动审片单 `out/compose_<slug>_review.md`**（含配音时同步输出 `compose_<slug>_vo_review.md` 与 `compose_<slug>.srt`）。
+
+### 已有视频一键配音 + 对齐字幕（独立入口）
+
+如果用户已经有一个现成 MP4，只想直接输一段 prompt 或台词给它配音加字幕，直接调用跨平台入口：
+
+```powershell
+# Windows（PowerShell）
+powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/dub.ps1" -Video "<视频.mp4>" -Text "第一句。第二句。" -Voice 男声
+powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/dub.ps1" -Video "<视频.mp4>" -Script "<台词.txt或.json>" -Voice 女声
+```
+
+```bash
+# macOS / Linux
+bash "<SKILL_DIR>/dub.sh" --video "<视频.mp4>" --text "第一句。第二句。" --voice 男声
+bash "<SKILL_DIR>/dub.sh" --video "<视频.mp4>" --script "<台词.txt或.json>" --voice 女声
+```
+
+> 自动按视频时长与字数比例切槽、超长句 `atempo` 无变调压缩拟合、保留原片音轨并自动闪避、跨平台字体自适应烧录字幕（Windows 微软雅黑 / macOS 苹方 / Linux 自动挂仓库内置 `NotoSansSC-VF.ttf`）。参考完整配音示范剧本：`<SKILL_DIR>/studio/content/v3_showcase_vo.json`。
 
 ---
 

@@ -133,9 +133,11 @@ $RuntimePaths = @(
 
 $CachePaths = @(
     (Join-Path $InstallDir ".cache"),
+    (Join-Path $InstallDir "models"),
     (Join-Path $InstallDir "studio\build"),
     (Join-Path $InstallDir "studio\out"),
-    (Join-Path $InstallDir "studio\engine\__pycache__")
+    (Join-Path $InstallDir "studio\engine\__pycache__"),
+    (Join-Path $InstallDir "studio\voice\__pycache__")
 )
 
 # 同时探测系统临时目录中 Puppeteer 渲染遗留的浏览器临时配置文件夹

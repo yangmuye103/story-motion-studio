@@ -87,16 +87,20 @@ def check_all():
     report("Python >= 3.10", py_ok, f"{sys.version.split()[0]} ({sys.executable})",
            "请安装 Python 3.10+")
 
-    # 2. numpy (优先检查隔离 .venv，若无则回退当前 Python)
+    # 2. Python core deps (优先检查隔离 .venv，若无则回退当前 Python)
     vpy = venv_python()
-    if vpy:
-        np_ok, _ = run_cmd([vpy, "-c", "import numpy"])
-        np_detail = f"已装入隔离环境 ({vpy})" if np_ok else f"隔离环境缺 numpy ({vpy})"
-    else:
-        np_ok = importlib.util.find_spec("numpy") is not None
-        np_detail = "已安装（全局 Python，可用 --install 切至隔离 .venv）" if np_ok else "未安装"
-    report("Python numpy", np_ok, np_detail,
-           "python studio/engine/doctor.py --install")
+    for mod, label, desc in [
+        ("numpy", "Python numpy", "信号与物理 Foley 配乐"),
+        ("soundfile", "Python soundfile", "AI 配音 WAV 读写与声学质检"),
+        ("edge_tts", "Python edge-tts", "在线神经语音配音（零显存即用）"),
+    ]:
+        if vpy:
+            ok_m, _ = run_cmd([vpy, "-c", f"import {mod}"])
+            detail_m = f"已装入隔离环境 ({desc})" if ok_m else f"隔离环境缺 {mod} ({vpy})"
+        else:
+            ok_m = importlib.util.find_spec(mod) is not None
+            detail_m = f"已安装（全局 Python：{desc}）" if ok_m else f"未安装（{desc}）"
+        report(label, ok_m, detail_m, "python studio/engine/doctor.py --install")
 
     # 3. Node.js
     node = shutil.which("node")

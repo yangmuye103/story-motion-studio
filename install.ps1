@@ -137,9 +137,11 @@ $Manifest = [ordered]@{
         )
         caches     = @(
             (Join-Path $CanonicalDir ".cache"),
+            (Join-Path $CanonicalDir "models"),
             (Join-Path $CanonicalDir "studio\build"),
             (Join-Path $CanonicalDir "studio\out"),
-            (Join-Path $CanonicalDir "studio\engine\__pycache__")
+            (Join-Path $CanonicalDir "studio\engine\__pycache__"),
+            (Join-Path $CanonicalDir "studio\voice\__pycache__")
         )
         skillRoot  = $CanonicalDir
     }

@@ -38,6 +38,45 @@
       ],
       "default": "spring"
     },
+    "voice": {
+      "type": "object",
+      "description": "可选 AI 配音与字幕配置；任意镜头包含 vo 时自动启用 Audio-First 配音与声学谷字幕对齐",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["edge", "kokoro", "qwen3_tts", "openai_compat", "mock"],
+          "default": "edge"
+        },
+        "speaker": {
+          "type": "string",
+          "description": "音色 ID 或中文别名（男声/女声/解说/温暖女声）"
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1.8,
+          "default": 1.05
+        },
+        "burnSubs": {
+          "type": "boolean",
+          "default": true
+        },
+        "bgmGainDb": {
+          "type": "number",
+          "default": -8.0
+        },
+        "maxSubChars": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 30,
+          "default": 18
+        },
+        "pronunciation": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
     "beats": {
       "type": "array",
       "minLength": 2,
@@ -48,6 +87,10 @@
           "shot"
         ],
         "properties": {
+          "vo": {
+            "type": "string",
+            "description": "可选本镜口播配音台词（允许句尾句号，自动过发音词典并生成对齐字幕）"
+          },
           "shot": {
             "type": "string",
             "enum": [

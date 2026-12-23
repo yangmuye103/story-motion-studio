@@ -44,7 +44,7 @@ IGNORE_KEYS = {
     "slug", "shot", "bg", "bgTo", "curtainBg", "pillBg", "ink", "outWipe", "outWipeType",
     "framesDir", "color", "tagBg", "tagFg", "pillBg", "pillFg", "theme", "motion",
     "hudStyle", "preset", "fps", "frameCount", "dur", "decimals", "unit", "skyImg",
-    "leftImg", "rightImg", "watermark", "monogram",
+    "leftImg", "rightImg", "watermark", "monogram", "vo", "voice", "burnSubs", "lockMinDur",
 }
 
 
@@ -213,6 +213,7 @@ def analyze_script(doc: dict, slug: str, root: str = ROOT) -> dict:
     ]
     fail_count = sum(1 for _, st, _ in checks if st == "FAIL")
     warn_count = sum(1 for _, st, _ in checks if st == "WARN")
+    has_vo = any(isinstance(b, dict) and (b.get("vo") or "").strip() for b in beats)
     return {
         "slug": slug,
         "title": doc.get("title", slug),
@@ -225,6 +226,7 @@ def analyze_script(doc: dict, slug: str, root: str = ROOT) -> dict:
         "beat_rows": beat_rows,
         "fail_count": fail_count,
         "warn_count": warn_count,
+        "has_vo": has_vo,
     }
 
 
@@ -237,6 +239,9 @@ def render_markdown(res: dict, out_mp4: str = None, sheet_png: str = None, audit
         f"- **生成时间**：{now}",
         f"- **成片规模**：{res['beat_count']} 镜 · {res['total_dur']}s · `motion={res['motion']}` · 核心画风：`{', '.join(res['core_families']) or 'studio-3d'}`",
     ]
+    if res.get("has_vo"):
+        vo_rev = os.path.join(os.path.dirname(out_mp4), f"compose_{res['slug']}_vo_review.md") if out_mp4 else f"studio/out/compose_{res['slug']}_vo_review.md"
+        lines.append(f"- **配音与字幕**：已启用 Audio-First AI 配音 + 声学谷对齐字幕（详见 `{vo_rev}`）")
     if out_mp4:
         lines.append(f"- **成片 MP4**：`{out_mp4}`")
     if audit_png:

@@ -109,9 +109,11 @@ manifest = {
         ],
         "caches": [
             os.path.join(canon, ".cache"),
+            os.path.join(canon, "models"),
             os.path.join(canon, "studio", "build"),
             os.path.join(canon, "studio", "out"),
             os.path.join(canon, "studio", "engine", "__pycache__"),
+            os.path.join(canon, "studio", "voice", "__pycache__"),
         ],
         "skillRoot": canon,
     },

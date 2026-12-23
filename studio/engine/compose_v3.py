@@ -149,6 +149,10 @@ def main():
     ap.add_argument("--no-cache", action="store_true", help="禁用单镜 SHA-256 增量缓存，强制全量重渲")
     ap.add_argument("--ver", default=None, help="版本快照后缀，如 v1 / v2（同步导出 *_<ver>.mp4 与 *_<ver>_sheet.png）")
     ap.add_argument("--no-review", action="store_true", help="跳过自动生成三时刻审片图与审片报告")
+    ap.add_argument("--voice", default=None, help="配音音色 ID 或中文别名（男声/女声/解说/温暖女声）")
+    ap.add_argument("--provider", default=None, choices=["edge", "kokoro", "qwen3_tts", "openai_compat", "mock"], help="覆盖剧本 voice.provider")
+    ap.add_argument("--no-vo", action="store_true", help="跳过剧本中的 vo 配音与字幕")
+    ap.add_argument("--no-subs", action="store_true", help="保留配音但不在 MP4 中硬烧录字幕")
     a = ap.parse_args()
 
     dry = a.dry
@@ -179,7 +183,37 @@ def main():
     if not beats:
         raise SystemExit("beats 为空")
 
-    print(f"V3 编排  {doc.get('title', slug)}  ({len(beats)} 镜 / motion={motion})")
+    out_dir = os.path.join(ROOT, "out")
+    os.makedirs(out_dir, exist_ok=True)
+
+    # 若任意镜头含 vo 口播且未禁用 --no-vo，先走 Audio-First 配音并反写各镜真实时长
+    voice_cfg = dict(doc.get("voice") or {})
+    has_vo = (not a.no_vo) and any(isinstance(b, dict) and (b.get("vo") or "").strip() for b in beats)
+    vo_res = None
+    review_src = src
+    if has_vo and not dry:
+        voice_dir = os.path.join(ROOT, "voice")
+        if voice_dir not in sys.path:
+            sys.path.insert(0, voice_dir)
+        import audio_qa as AQ  # noqa: E402
+        import voice_harness as VH  # noqa: E402
+
+        vo_res = VH.run_pipeline(
+            src,
+            provider_override=a.provider,
+            speaker_override=a.voice,
+            ver=ver or "v1",
+            use_cache=use_cache,
+            mode="audio-first",
+            out_dir=os.path.join(out_dir, f"vo_{slug}"),
+        )
+        if vo_res["fails"] > 0:
+            raise SystemExit(f"配音质检未过（FAIL={vo_res['fails']}），详见 {vo_res['review_md']}")
+        beats = vo_res["synced_doc"]["beats"]
+        review_src = vo_res["synced_json"]
+
+    vo_tag = " + Audio-First 配音字幕" if has_vo else ""
+    print(f"V3 编排  {doc.get('title', slug)}  ({len(beats)} 镜 / motion={motion}{vo_tag})")
     plan = []
     foley = []
     durs = []
@@ -189,7 +223,7 @@ def main():
         stype = b.get("shot")
         if stype not in B.BY_TYPE:
             raise SystemExit(f"未知 V3 镜头类型: {stype}")
-        payload = {k: v for k, v in b.items() if k != "shot"}
+        payload = {k: v for k, v in b.items() if k not in ("shot", "vo")}
         # 自动根据下一镜底色注入无缝几何转场色与多风格转场形态（最后一镜或显式 none/autoWipe=false 时直切）
         WIPE_CYCLE = ["pill", "blinds", "blocks", "split", "star", "iris"]
         auto_wipe = doc.get("autoWipe", True)
@@ -250,16 +284,38 @@ def main():
     )
 
     out_mp4 = os.path.join(out_dir, f"compose_{slug}.mp4")
-    cmd = [
-        ff, "-y",
-        "-f", "concat", "-safe", "0", "-i", concat_txt,
-        "-i", wav,
-        "-c:v", "copy",
-        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
-        out_mp4,
-    ]
-    print("成片封装 ", out_mp4)
-    subprocess.run(cmd, check=True)
+    if vo_res:
+        raw_video_mp4 = os.path.join(out_dir, f"_{slug}_video.mp4")
+        subprocess.run([
+            ff, "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", concat_txt,
+            "-c:v", "copy", "-an", raw_video_mp4,
+        ], check=True)
+        mix_wav = os.path.join(out_dir, f"_{slug}_mix.wav")
+        AQ.mix_with_bgm_ducking(
+            vo_res["vo_master"], wav, mix_wav, cur_t, bgm_gain_db=float(voice_cfg.get("bgmGainDb", -8.0))
+        )
+        burn_subs = (not a.no_subs) and bool(voice_cfg.get("burnSubs", True))
+        print("成片封装（配音闪避混音" + (" + 硬烧录字幕" if burn_subs else "") + "）", out_mp4)
+        AQ.mux_video_with_audio(
+            raw_video_mp4, mix_wav, out_mp4,
+            srt_path=vo_res["srt_path"], ass_path=vo_res["ass_path"],
+            burn_subs=burn_subs, target_dur=cur_t, fonts_dir=vo_res["fonts_dir"],
+        )
+        shutil.copy2(vo_res["srt_path"], os.path.join(out_dir, f"compose_{slug}.srt"))
+        shutil.copy2(vo_res["ass_path"], os.path.join(out_dir, f"compose_{slug}.ass"))
+        shutil.copy2(vo_res["review_md"], os.path.join(out_dir, f"compose_{slug}_vo_review.md"))
+    else:
+        cmd = [
+            ff, "-y",
+            "-f", "concat", "-safe", "0", "-i", concat_txt,
+            "-i", wav,
+            "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+            out_mp4,
+        ]
+        print("成片封装 ", out_mp4)
+        subprocess.run(cmd, check=True)
 
     # 自动生成平衡列数拼图、三时刻审片图与定性审片报告
     sheet_png = os.path.join(out_dir, f"compose_{slug}_sheet.png")
@@ -270,7 +326,7 @@ def main():
     if not a.no_review:
         audit_png = os.path.join(out_dir, f"compose_{slug}_audit.png")
         CS.make_audit_sheet(out_mp4, audit_png, durs=durs, fps=30)
-        review_md, _ = RV.generate_review(src, out_mp4=out_mp4, sheet_png=sheet_png, audit_png=audit_png, ver=ver)
+        review_md, _ = RV.generate_review(review_src, out_mp4=out_mp4, sheet_png=sheet_png, audit_png=audit_png, ver=ver)
 
     if ver:
         ver_mp4 = os.path.join(out_dir, f"compose_{slug}_{ver}.mp4")
@@ -281,6 +337,9 @@ def main():
 
     print(f"DONE  {out_mp4}  ({cur_t:.1f}s)")
     print(f"SHEET {sheet_png}")
+    if vo_res:
+        print(f"SRT   {os.path.join(out_dir, f'compose_{slug}.srt')}")
+        print(f"VO    {os.path.join(out_dir, f'compose_{slug}_vo_review.md')}")
     if audit_png:
         print(f"AUDIT {audit_png}")
     if review_md:

@@ -75,7 +75,8 @@ curl -fsSL https://raw.githubusercontent.com/yangmuye814/story-motion-studio/mai
 调用示例（无需打开本仓库目录）：
 
 - `/story-motion-studio 把这篇论文/网页做成 35 秒科普视频，先给我推荐几个合适的模板组合`
-- `/story-motion-studio 按 14 秒快闪发布风格给我们的新产品做一条宣发短片`
+- `/story-motion-studio 用男声配音并对齐中文字幕，把这段内容做成 25 秒讲解视频`
+- `/story-motion-studio 给这个 demo.mp4 配一段女声旁白并烧录同步字幕：“第一句。第二句。”`
 - `/story-motion-studio 启动本地画廊，我想自己挑几个 V3 模板自由拼一条 40 秒视频`
 
 Agent 会自动走完 **「三门禁 · 自我审片 + 多轮共创打磨」** 闭环：**解析内容 → 给出 2–3 套模板方案供你选分镜 → 写 JSON 剧本 → 8 帧硬质检 → 1080p30 渲染与 Foley 配乐 → 3 时刻审片图 + 6 维定性自我审片（0 FAIL 自修过关） → 呈递 `v1` 并与你多轮增量打磨（秒级缓存重渲 `v2`/`v3`）→ 定稿交付 MP4**。
@@ -93,6 +94,7 @@ Agent 会自动走完 **「三门禁 · 自我审片 + 多轮共创打磨」** �
 | **1,503 个离线 3D 与摄影素材** | `studio/assets/b3d_*` + `pi05_3d`（12 套 1,500 帧）+ `fast_launch/`（3 张写实摄影） | **不装 Blender 也能直接出 3D 棚拍特效与写实云层快闪** |
 | **前置校验与 8 帧硬质检** | `studio/schema/v3_film.schema.json`、`studio/engine/validate.py`、`studio/engine/qa.mjs` | 出片前自动拦下文字重叠、边缘裁切、超长孤字与末尾句号 |
 | **确定性逐帧渲染与配乐** | `studio/runtime/render_cdp.mjs`、`studio/engine/compose_v3.py`、`studio/engine/score_v3.py` | 无头 Chrome 精确步进 `tl.time(t)` + NumPy 合成 112 BPM 物理 Foley 音轨 |
+| **AI 配音与精准字幕对齐** | `studio/voice/`、`dub.ps1`、`dub.sh`、`studio/content/v3_showcase_vo.json` | 含 `vo` 自动走 Audio-First 配音定镜长、Foley 闪避混音与声学谷吸附字幕；也支持给已有 MP4 一键配音（跨平台自适应字体/横竖屏） |
 | **视觉审片与多轮增量打磨** | `studio/engine/review_v3.py`、`studio/engine/contact_sheet.py`、`docs/REVIEW_RUBRIC.md` | 自动生成 `*_audit.png`（3 时刻）+ `*_review.md` 六维审片单，支持 `--ver v2` 单镜 SHA-256 增量快渲 |
 | **交互式本地与在线画廊** | `studio/engine/gallery.py`、`studio/gallery/` | 133 实例实时试播与「V3 自由组合编排台」一键导出剧本 JSON |
 
@@ -173,7 +175,8 @@ story-motion-studio/
 ├── uninstall.ps1 / uninstall.sh # Windows / macOS / Linux 一键 0 残留彻底卸载（4 大类全清）
 ├── SKILL.md                   # AI Agent 核心技能指令（内容解析→选模板→质检→出片）
 ├── AGENTS.md / CLAUDE.md      # 跨模型统一制片铁律（Codex / Cursor / Claude Code / Antigravity）
-├── requirements.txt           # Python 依赖（numpy + imageio-ffmpeg）
+├── requirements.txt           # Python 依赖（numpy + imageio-ffmpeg + soundfile + edge-tts）
+├── dub.ps1 / dub.sh           # 跨平台一键视频配音 + 字幕对齐入口
 ├── NOTICE.md                  # 第三方字体与运行时归属说明
 ├── index.html                 # GitHub Pages 入口（直达 133 实例在线画廊）
 ├── docs/
@@ -185,6 +188,7 @@ story-motion-studio/
 └── studio/                    # 100% 自包含确定性代码动效核心引擎
     ├── schema/                # v3_film.schema.json 严格剧本契约
     ├── engine/                # doctor / validate / build / compose_v3 / review_v3 / contact_sheet / gallery / qa / score_v3 / registry
+    ├── voice/                 # AI 配音 Harness（多后端适配、发音词典、声学质检、自动闪避、SRT/ASS 对齐）
     ├── runtime/               # 内置 NotoSansSC 字体、GSAP、Three.js、v3_transitions、render_cdp.mjs、package.json
     ├── assets/                # 12 套共 1,500 帧预烘焙 Blender 3D 序列帧 + 3 张快闪实拍摄影素材
     ├── shots/                 # 88 类 QA 通过的参数化 HTML 动效模板

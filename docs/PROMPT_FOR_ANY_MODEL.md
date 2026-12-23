@@ -11,7 +11,7 @@
 请把下面我提供的资料改写成一份严格符合 V3 Schema 的纯 JSON 剧本，只输出一个 ```json 代码块，不要输出多余解释。
 
 【硬性质量规则】
-1. 全中文屏幕讲解、无旁白、所有画面文案严禁出现末尾句号「。」。
+1. 全中文屏幕讲解，所有画面文案严禁出现末尾句号「。」。如果需要 AI 配音与对齐字幕，在顶层添加 `"voice": {"provider":"edge","speaker":"男声","speed":1.05,"burnSubs":true}`，并在每个镜头对象里添加 `"vo": "本镜口播文案。"`（口播字段允许句尾句号）；若不需要配音则省略。
 2. 全片默认优先使用主推模块 **「积木物理 V3」（Brik V3）**，建议 6~8 镜（30~45 秒），按题材从 40 个积木镜头中自由组合，并可为每镜指定 6 套几何转场之一（`"outWipeType": "pill"|"blinds"|"blocks"|"split"|"star"|"iris"`，不写则自动轮换），避免连续 3 镜同底色：
    - **论文精读**：`v3_hook → v3_question → v3_myth → v3_blueprint → v3_steps → v3_chart → v3_compare → v3_finale`
    - **硬核科普**：`v3_question → v3_spotlight → v3_dialogue → v3_layers → v3_loop → v3_counter → v3_finale`

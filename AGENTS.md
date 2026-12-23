@@ -4,7 +4,7 @@
 
 ## 1. 三门禁标准工作流
 
-1. **先静默体检**：进入本仓库或技能目录后先跑 `python studio/engine/doctor.py`；首次缺依赖（`numpy` / `imageio-ffmpeg` / `puppeteer-core`）时自动执行 `python studio/engine/doctor.py --install`。
+1. **先静默体检**：进入本仓库或技能目录后先跑 `python studio/engine/doctor.py`；首次缺依赖（`numpy` / `imageio-ffmpeg` / `soundfile` / `edge-tts` / `puppeteer-core`）时自动执行 `python studio/engine/doctor.py --install`。
 2. **门禁 1 · 创意对齐与分镜签字（先对方向再动工）**：
    - 解析用户资料（若有参考视频/网站/图片，先实测原画关键帧与配色/密度特征，禁止盲猜）。
    - 结合 `studio/engine/brik_v3_recipes.json` 与 `studio/engine/registry.json` 给出 **2–3 套有真实差异的模板方案**（锁定单一画风族 + 逐镜分镜草表），由制作人确认或增删后再开写剧本（仅当用户明确要求“直接一步出片”时可跳过等待确认）。
@@ -24,8 +24,8 @@
 
 ## 2. 风格与文案硬规范
 
-- 默认中文屏幕讲解、**无旁白配音**、16:9（`1920×1080`）、`30fps`。
-- **所有画面文案严禁末尾中文句号（`。`）**。
+- 默认中文屏幕讲解、16:9（`1920×1080`）、`30fps`；用户需要配音/旁白/字幕时，直接在剧本顶层配置 `voice`、各镜写 `vo` 台词（`compose_v3.py` 自动走 Audio-First 配音定镜长、Foley 闪避混音与跨平台硬字幕烧录）；用户已有现成 MP4 时直接调用 `dub.ps1` / `dub.sh`。
+- **所有画面文案严禁末尾中文句号（`。`）**（`vo` 口播台词不受此限）。
 - **画风统一**：全片锁定单一核心家族（`brik-v3` / `fast-launch` / `editorial-swiss` / `dark-keynote` / `silk-linear`，仅可兼容混入同调 `studio-3d`）；`fast-launch` 快闪直切统一设置 `"autoWipe": false`。
 - **字数预算（已写入 `validate.py` 与 `review_v3.py`）**：
   - `v3_compare.left.big` / `right.big`：≤ 5.5 视觉字
