@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
-# story-motion-studio 一键隔离安装脚本（macOS / Linux）
-# 所有代码、专属软件依赖（.venv / node_modules）与缓存（.cache）严格归类在同一根目录，
-# 不污染全局 Python / npm，随时可用 uninstall.sh 一键 0 残留彻底卸载。
+# story-motion-studio 0 基础一键隔离安装脚本（macOS / Linux）
+# 支持免 git 自动下载 tar.gz、国内镜像自动兜底，自动注册 Claude Code / Codex / Cursor / Antigravity 技能链接。
 #
 # 用法：
-#   curl -fsSL https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/install.sh | bash
 set -euo pipefail
 
-REPO_URL="https://github.com/yangmuye814/story-motion-studio.git"
+OWNER_REPO="yangmuye103/story-motion-studio"
+REPO_URL="https://github.com/$OWNER_REPO.git"
+TAR_URL="https://github.com/$OWNER_REPO/archive/refs/heads/main.tar.gz"
 SKILL_NAME="story-motion-studio"
 BASE_DIR="${STORY_MOTION_HOME:-$HOME/.agents/skills/$SKILL_NAME}"
 
 echo ""
 echo "================================================================"
-echo "  story-motion-studio · AI 视频制作技能一键隔离安装 (macOS / Linux)"
+echo "  story-motion-studio · 0 基础一键隔离安装 (macOS / Linux)"
 echo "================================================================"
-
-if ! command -v git >/dev/null 2>&1; then
-  echo "[ERROR] 未检测到 git，请先安装 git。" >&2
-  exit 1
-fi
 
 PY_BIN=""
 if command -v python3 >/dev/null 2>&1; then
@@ -27,29 +23,42 @@ if command -v python3 >/dev/null 2>&1; then
 elif command -v python >/dev/null 2>&1; then
   PY_BIN="python"
 else
-  echo "[ERROR] 未检测到 Python 3.10+，请先安装 Python。" >&2
+  echo "[ERROR] 未检测到 Python 3.10+。macOS 可执行: brew install python" >&2
+  echo "        Ubuntu/Debian 可执行: sudo apt install -y python3 python3-venv" >&2
   exit 1
 fi
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "[WARN ] 未检测到 Node.js 18+（逐帧渲染需要），建议安装：https://nodejs.org/"
+  echo "[WARN ] 未检测到 Node.js 18+（逐帧渲染视频需要，仅给已有 MP4 配音可忽略）。"
+  echo "        macOS 可执行: brew install node"
 fi
 
 mkdir -p "$(dirname "$BASE_DIR")"
 
-if [ -d "$BASE_DIR/.git" ]; then
+if [ -d "$BASE_DIR/.git" ] && command -v git >/dev/null 2>&1; then
   echo "-> [1/4] 检测到已安装，正在更新代码与素材: $BASE_DIR"
   git -C "$BASE_DIR" pull --ff-only origin main
 elif [ -e "$BASE_DIR" ]; then
-  echo "[WARN ] 目标路径已存在且非 Git 仓库: $BASE_DIR，跳过克隆并直接补齐隔离依赖。"
-else
+  echo "[WARN ] 目标路径已存在，跳过下载并直接补齐隔离依赖: $BASE_DIR"
+elif command -v git >/dev/null 2>&1; then
   echo "-> [1/4] 正在克隆完整技能与离线素材库到: $BASE_DIR"
   git clone --depth 1 "$REPO_URL" "$BASE_DIR"
+else
+  echo "-> [1/4] 未检测到 git，改为自动下载压缩包到: $BASE_DIR"
+  TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_DIR"' EXIT
+  curl -fsSL "$TAR_URL" | tar -xz -C "$TMP_DIR"
+  EXTRACTED="$(find "$TMP_DIR" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+  if [ -z "$EXTRACTED" ]; then
+    echo "[ERROR] 解压失败：未找到仓库目录" >&2
+    exit 1
+  fi
+  mv "$EXTRACTED" "$BASE_DIR"
 fi
 
 CANONICAL_DIR="$(cd "$BASE_DIR" && pwd -P)"
 
-echo "-> [2/4] 注册 Agent 技能链接 (Claude Code / Codex / Cursor)..."
+echo "-> [2/4] 注册 Agent 技能链接 (Claude Code / Codex / Cursor / Antigravity)..."
 MANAGED_LINKS=()
 if [ -L "$BASE_DIR" ]; then
   MANAGED_LINKS+=("$BASE_DIR")
@@ -58,7 +67,8 @@ fi
 for LINK_PATH in \
   "$HOME/.claude/skills/$SKILL_NAME" \
   "$HOME/.codex/skills/$SKILL_NAME" \
-  "$HOME/.cursor/skills/$SKILL_NAME"
+  "$HOME/.cursor/skills/$SKILL_NAME" \
+  "$HOME/.gemini/config/skills/$SKILL_NAME"
 do
   mkdir -p "$(dirname "$LINK_PATH")"
   if [ -L "$LINK_PATH" ]; then
@@ -79,7 +89,7 @@ do
 done
 
 echo ""
-echo "-> [3/4] 在技能目录内安装隔离软件运行时 (.venv + node_modules) 与专属缓存 (.cache)..."
+echo "-> [3/4] 在技能目录内安装隔离运行时（国内网络超时会自动切换镜像）..."
 set +e
 "$PY_BIN" "$CANONICAL_DIR/studio/engine/doctor.py" --install
 DOC_EXIT=$?
@@ -130,7 +140,7 @@ else
   echo "  技能已安装，部分本机环境（如 Chrome/Node）请按上方提示补齐"
 fi
 echo "  安装目录: $CANONICAL_DIR"
-echo "  隔离环境: .venv (Python/ffmpeg) · studio/runtime/node_modules · .cache"
-echo '  使用示例: 在任意 Agent 中输入视频内容并调用 story-motion-studio 技能'
-echo "  一键卸载: curl -fsSL https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/uninstall.sh | bash"
+echo "  隔离环境: .venv (Python/ffmpeg/配音) · studio/runtime/node_modules · .cache"
+echo "  直接体验: bash \"$CANONICAL_DIR/dub.sh\" --demo"
+echo "  一键卸载: curl -fsSL https://raw.githubusercontent.com/$OWNER_REPO/main/uninstall.sh | bash"
 echo "================================================================"

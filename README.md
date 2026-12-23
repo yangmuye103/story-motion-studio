@@ -4,82 +4,74 @@
 
 本仓库是**100% 自包含离线出片引擎**：已随仓打包全部 **88 类参数化动效引擎**、**133 个可播模板预设**、**9 套题材自由组合配方**、**内置中文字体（NotoSansSC）+ GSAP + Three.js**、**12 套共 1,500 帧免装 Blender 预烘焙 3D 序列帧**、**3 张快闪商业摄影素材**、**8 帧无头浏览器硬质检**与 **NumPy 物理 Foley 配乐合成器**。同一份 JSON 剧本换任意电脑、换任意大模型，逐帧 100% 复刻。
 
-- **在线交互画廊 & V3 自由组合编排台（133 实例，主推「积木物理 V3」52 项）**：[打开在线画廊](https://yangmuye814.github.io/story-motion-studio/)
+- **在线交互画廊 & V3 自由组合编排台（133 实例，主推「积木物理 V3」52 项）**：[打开在线画廊](https://yangmuye103.github.io/story-motion-studio/)
 - **示范成片下载/观看**：[《$\pi_{0.5}$ 开放世界泛化》40.4s 完整成片](showcase/compose_v3_pi05.mp4)
 - **AI Agent 技能入口**：[SKILL.md](SKILL.md) · [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [网页大模型提示词](docs/PROMPT_FOR_ANY_MODEL.md)
 
 ---
 
-## 一键安装 & 一键彻底卸载（全隔离归类 · 零残留）
+## 0 基础 3 步上手（复制即用 · 全隔离零残留）
 
-前置条件：**Git**、**Python 3.10+**、**Node.js 18+** 与本机 **Chrome / Edge**（`ffmpeg` 随隔离环境内的 `imageio-ffmpeg` 自动装好，**无需手动配环境变量，无需安装 Blender 或 AE/PR，也不污染本机全局 Python / npm**）。
+### 第 1 步：一行命令一键下载安装
 
-### 1. 一键隔离安装（代码 + 隔离运行时 + 缓存统一归类 + 注册技能）
-
-**Windows（PowerShell）：**
+**Windows（打开 PowerShell 粘贴回车）：**
 
 ```powershell
-irm https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/install.ps1 | iex
 ```
 
-**macOS / Linux（Terminal）：**
+**macOS / Linux（打开终端粘贴回车）：**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/install.sh | bash
 ```
 
 **也支持通用 Skills CLI：**
 
 ```bash
-npx skills add yangmuye814/story-motion-studio
+npx skills add yangmuye103/story-motion-studio
 ```
 
-### 2. 一键彻底卸载（4 大类全部清零，0 字节残留）
+> **新手友好**：没装 Git 会自动改下 ZIP/tar.gz 压缩包；国内下载 Python/npm 依赖超时会自动切清华/npmmirror 镜像；自动注册 **Claude Code / Codex / Cursor / Antigravity** 四大技能目录；全部依赖（独立 `.venv` + 内置 `ffmpeg` + 配音引擎）严格收拢在技能目录内，**不污染你原本的电脑环境**。
 
-不想用了随时一行命令把**技能代码、专属隔离软件（`.venv`/`ffmpeg`/`node_modules`）、全部缓存与临时渲染文件、Agent 注册链接**一次彻底删干净（绝不影响你电脑上原本的 Python / Node / Chrome 或其他项目）：
+### 第 2 步：打开 AI 软件，直接发一句话
+
+- **做带 AI 配音 + 同步中文字幕的新视频**：
+  > `/story-motion-studio 用男声配音并对齐中文字幕，把这段内容做成 25 秒讲解视频：……`
+- **做无声高能快闪视频**：
+  > `/story-motion-studio 按 14 秒快闪发布风格给我们的新产品做一条宣发短片：……`
+- **给已有 MP4 视频配音加字幕**：
+  > `/story-motion-studio 给这个 demo.mp4 配一段女声旁白并烧录同步字幕：“第一句。第二句。”`
+
+### 第 3 步：不想用了？一行命令 0 残留彻底卸载
 
 **Windows（PowerShell）：**
 
 ```powershell
-irm https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/uninstall.ps1 | iex
+irm https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/uninstall.ps1 | iex
 ```
 
 **macOS / Linux（Terminal）：**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/uninstall.sh | bash
 ```
+
+> **新手排障 3 条**：
+> 1. **提示缺 Python 或 Node**：Windows 直接粘贴运行 `winget install -e --id Python.Python.3.12` 与 `winget install -e --id OpenJS.NodeJS.LTS`；macOS 运行 `brew install python node` 后重跑第 1 步。
+> 2. **想先不接 AI 直接体验配音成片**：Windows 运行 `powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.agents\skills\story-motion-studio\dub.ps1" -Demo`；macOS/Linux 运行 `bash ~/.agents/skills/story-motion-studio/dub.sh --demo`。
+> 3. **支持哪些 AI 客户端**：Antigravity / Claude Code（`/story-motion-studio`）、Codex（`$story-motion-studio`）、Cursor / Windsurf / OpenCode（对话中说「调用 `story-motion-studio` 技能」）。
 
 > 若只想释放磁盘空间（仅清缓存、临时渲染和隔离依赖，保留代码），可运行本地脚本加 `-CacheOnly`（Windows）或 `--cache-only`（macOS / Linux）。
 
-### 3. 全隔离 4 大类文件归类总表（均记账于 `.install-manifest.json`）
+### 全隔离 4 大类文件归类总表（均记账于 `.install-manifest.json`）
 
 | 归类 | 具体路径（全部收拢在安装目录下） | 卸载时处理 |
 | :--- | :--- | :--- |
 | **① 技能代码与离线素材** | `~/.agents/skills/story-motion-studio/`（88 套引擎、133 场景、字体、1,503 离线素材） | 连根删除 |
-| **② 专属隔离软件运行时** | `.venv/`（独立 Python `numpy` + `imageio-ffmpeg` 内置 `ffmpeg`）、`studio/runtime/node_modules/`（`puppeteer-core`） | 彻底删除（不碰全局 Python/npm） |
-| **③ 专属缓存与临时产物** | `.cache/`（`pip`/`npm`/`puppeteer` 缓存）、`studio/build/`、`studio/out/`、`__pycache__/`、系统临时目录 `puppeteer_dev_chrome_profile-*` | 彻底清空 |
-| **④ Agent 技能注册链接** | `~/.claude/skills/story-motion-studio`、`~/.codex/skills/story-motion-studio`、`~/.cursor/skills/story-motion-studio` | 精准断开移除 |
-
-### 装完后怎么调用？（技能名：`story-motion-studio`）
-
-本技能注册名称为 **`story-motion-studio`**，在不同 AI Agent 中的调用方式如下：
-
-| Agent 平台 | 推荐调用方式（斜杠命令 / 显式唤起） |
-| :--- | :--- |
-| **Claude Code** | 直接输入 **`/story-motion-studio`** + 你的视频内容 |
-| **Antigravity** | 输入 **`/story-motion-studio`** 或直接说「用 `story-motion-studio` 技能帮我做个视频……」 |
-| **OpenAI Codex** | 输入 **`$story-motion-studio`**（或 `/story-motion-studio`）+ 你的视频内容 |
-| **Cursor / Windsurf / 其他** | 对话里直接说「调用 `story-motion-studio` 技能，把这段内容做成视频……」即可自动匹配 `SKILL.md` |
-
-调用示例（无需打开本仓库目录）：
-
-- `/story-motion-studio 把这篇论文/网页做成 35 秒科普视频，先给我推荐几个合适的模板组合`
-- `/story-motion-studio 用男声配音并对齐中文字幕，把这段内容做成 25 秒讲解视频`
-- `/story-motion-studio 给这个 demo.mp4 配一段女声旁白并烧录同步字幕：“第一句。第二句。”`
-- `/story-motion-studio 启动本地画廊，我想自己挑几个 V3 模板自由拼一条 40 秒视频`
-
-Agent 会自动走完 **「三门禁 · 自我审片 + 多轮共创打磨」** 闭环：**解析内容 → 给出 2–3 套模板方案供你选分镜 → 写 JSON 剧本 → 8 帧硬质检 → 1080p30 渲染与 Foley 配乐 → 3 时刻审片图 + 6 维定性自我审片（0 FAIL 自修过关） → 呈递 `v1` 并与你多轮增量打磨（秒级缓存重渲 `v2`/`v3`）→ 定稿交付 MP4**。
+| **② 专属隔离软件运行时** | `.venv/`（独立 Python `numpy` + `imageio-ffmpeg` 内置 `ffmpeg` + 配音依赖）、`studio/runtime/node_modules/`（`puppeteer-core`） | 彻底删除（不碰全局 Python/npm） |
+| **③ 专属缓存与临时产物** | `.cache/`（`pip`/`npm`/`puppeteer` 缓存）、`models/`、`studio/build/`、`studio/out/`、`__pycache__/`、系统临时目录 `puppeteer_dev_chrome_profile-*` | 彻底清空 |
+| **④ Agent 技能注册链接** | `~/.claude/skills/story-motion-studio`、`~/.codex/skills/story-motion-studio`、`~/.cursor/skills/story-motion-studio`、`~/.gemini/config/skills/story-motion-studio` | 精准断开移除 |
 
 ---
 
@@ -133,7 +125,7 @@ Agent 会自动走完 **「三门禁 · 自我审片 + 多轮共创打磨」** �
 
 ```bash
 # 1. 克隆并一键补齐依赖与体检
-git clone https://github.com/yangmuye814/story-motion-studio.git
+git clone https://github.com/yangmuye103/story-motion-studio.git
 cd story-motion-studio
 python studio/engine/doctor.py --install
 

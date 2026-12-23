@@ -3,7 +3,7 @@
 # 按 4 大类精准清理与本技能相关的全部代码、隔离软件运行时、缓存临时文件与 Agent 注册链接，做到 0 残留。
 #
 # 用法：
-#   curl -fsSL https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/uninstall.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/uninstall.sh | bash
 #   bash ~/.agents/skills/story-motion-studio/uninstall.sh --cache-only   # 仅清缓存与依赖，保留代码
 set -euo pipefail
 
@@ -25,6 +25,7 @@ KNOWN_LINKS=(
   "$HOME/.claude/skills/$SKILL_NAME"
   "$HOME/.codex/skills/$SKILL_NAME"
   "$HOME/.cursor/skills/$SKILL_NAME"
+  "$HOME/.gemini/config/skills/$SKILL_NAME"
 )
 
 INSTALL_DIR=""

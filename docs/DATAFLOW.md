@@ -40,7 +40,7 @@ flowchart LR
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/yangmuye814/story-motion-studio.git
+git clone https://github.com/yangmuye103/story-motion-studio.git
 cd story-motion-studio
 
 # 2. 一键安装 Python/Node 依赖并体检（Windows / macOS / Linux 通用）

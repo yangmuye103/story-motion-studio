@@ -36,7 +36,7 @@ description: 一键安装即用的确定性 AI 视频制作技能：输入任意
    - **方案 A · 积木物理 V3 完整叙事版（默认主推 · 30–45s / 6–10 镜）**：统一使用 BUCK × Google 明快几何物理撞色世界 + 6 套自动轮换几何转场 + 物理 Foley 配乐（匹配 `paper` / `explainer` / `launch` / `data_report` / `review_pk` / `story_arc` / `tech_arch` / `team_intro` 等配方）。
    - **方案 B · 14 秒高能快闪发布版（`fast_launch` 6 镜配方）**：极简高节奏蓝白电光黄直切（`v3_slash_title` → `v3_odometer` → `v3_sky_collage` → `v3_pill_wall` → `v3_ui_bento` → `v3_avatar_sweep`，顶层设 `"autoWipe": false`）。
    - **方案 C · 3D 视觉升级 / 大师单一流派版**：在中段接入零 Blender 实时 3D（`v3_three`：`robot` / `layers` / `orbit`）或 12 套预烘焙棚拍 3D（`v3_blender`），或整片锁定为瑞士编辑风 `v3_swiss` / 暗夜钛金风 `v3_keynote` / Linear 极光丝绸风 `v3_linear`。
-   - 为推荐方案列出 **逐镜分镜草表**（镜序 | 模板 ID | 预计时长 | 拟放核心一句话/数字 | 底色），提示也可先去交互画廊（在线 `https://yangmuye814.github.io/story-motion-studio/` 或本地 `http.server 8341`）试播挑选。
+   - 为推荐方案列出 **逐镜分镜草表**（镜序 | 模板 ID | 预计时长 | 拟放核心一句话/数字 | 底色），提示也可先去交互画廊（在线 `https://yangmuye103.github.io/story-motion-studio/` 或本地 `http.server 8341`）试播挑选。
 3. **等待制作人拍板**：由制作人选定方案、调整镜序、删减/替换某个镜头或补充素材图后再动工写剧本。
 
 ---

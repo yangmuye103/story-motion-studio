@@ -9,7 +9,7 @@
 
 .EXAMPLE
   # 远程一键彻底卸载（删除全部 4 大类，0 残留）
-  irm https://raw.githubusercontent.com/yangmuye814/story-motion-studio/main/uninstall.ps1 | iex
+  irm https://raw.githubusercontent.com/yangmuye103/story-motion-studio/main/uninstall.ps1 | iex
 
 .EXAMPLE
   # 本地仅清理缓存与依赖，保留代码
@@ -31,7 +31,8 @@ $KnownLinkPaths = @(
     $EntryDir,
     (Join-Path $env:USERPROFILE ".claude\skills\$SkillName"),
     (Join-Path $env:USERPROFILE ".codex\skills\$SkillName"),
-    (Join-Path $env:USERPROFILE ".cursor\skills\$SkillName")
+    (Join-Path $env:USERPROFILE ".cursor\skills\$SkillName"),
+    (Join-Path $env:USERPROFILE ".gemini\config\skills\$SkillName")
 ) | Select-Object -Unique
 
 function Get-FolderSizeMB([string]$Path) {

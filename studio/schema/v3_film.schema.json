@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/yangmuye814/story-motion-studio/studio/schema/v3_film.schema.json",
+  "$id": "https://github.com/yangmuye103/story-motion-studio/studio/schema/v3_film.schema.json",
   "title": "Story Motion Studio V3 Film Script",
   "description": "确定性 V3 多镜无缝编排剧本契约（供任意大模型与 compose_v3.py 共同遵守）",
   "type": "object",

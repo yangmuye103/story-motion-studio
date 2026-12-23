@@ -61,11 +61,27 @@ def install_deps():
     target_py = vpy or sys.executable
     if os.path.exists(req):
         print(f"-> 安装 Python 依赖到隔离环境 ({target_py})...")
-        subprocess.run([target_py, "-m", "pip", "install", "--disable-pip-version-check", "-r", req], env=env, check=False)
+        r = subprocess.run(
+            [target_py, "-m", "pip", "install", "--disable-pip-version-check", "--default-timeout", "60", "-r", req],
+            env=env, check=False,
+        )
+        if r.returncode != 0:
+            print("-> 官方 PyPI 源连接超时或失败，自动切换清华镜像重试...")
+            subprocess.run(
+                [target_py, "-m", "pip", "install", "--disable-pip-version-check", "--default-timeout", "120",
+                 "-i", "https://pypi.tuna.tsinghua.edu.cn/simple", "-r", req],
+                env=env, check=False,
+            )
     npm = shutil.which("npm")
     if npm and os.path.exists(os.path.join(RUNTIME, "package.json")):
         print(f"-> 安装 Node 依赖到技能目录 ({RUNTIME})...")
-        subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=RUNTIME, env=env, check=False)
+        rn = subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=RUNTIME, env=env, check=False)
+        if rn.returncode != 0:
+            print("-> 官方 npm 源连接失败，自动切换国内镜像重试...")
+            subprocess.run(
+                [npm, "install", "--no-audit", "--no-fund", "--registry=https://registry.npmmirror.com"],
+                cwd=RUNTIME, env=env, check=False,
+            )
 
 
 def check_all():
