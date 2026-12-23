@@ -6,7 +6,7 @@
 
 - **在线交互画廊 & V3 自由组合编排台（133 实例，主推「积木物理 V3」52 项）**：[打开在线画廊](https://yangmuye103.github.io/story-motion-studio/)
 - **示范成片下载/观看**：[《$\pi_{0.5}$ 开放世界泛化》40.4s 完整成片](showcase/compose_v3_pi05.mp4)
-- **AI Agent 技能入口**：[SKILL.md](SKILL.md) · [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [网页大模型提示词](docs/PROMPT_FOR_ANY_MODEL.md)
+- **AI Agent 技能入口**：[SKILL.md](SKILL.md) · [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [AI 配音与字幕技术](docs/VOICE_AND_SUBTITLES.md) · [网页大模型提示词](docs/PROMPT_FOR_ANY_MODEL.md)
 
 ---
 
@@ -72,6 +72,27 @@ curl -fsSL https://raw.githubusercontent.com/yangmuye103/story-motion-studio/mai
 | **② 专属隔离软件运行时** | `.venv/`（独立 Python `numpy` + `imageio-ffmpeg` 内置 `ffmpeg` + 配音依赖）、`studio/runtime/node_modules/`（`puppeteer-core`） | 彻底删除（不碰全局 Python/npm） |
 | **③ 专属缓存与临时产物** | `.cache/`（`pip`/`npm`/`puppeteer` 缓存）、`models/`、`studio/build/`、`studio/out/`、`__pycache__/`、系统临时目录 `puppeteer_dev_chrome_profile-*` | 彻底清空 |
 | **④ Agent 技能注册链接** | `~/.claude/skills/story-motion-studio`、`~/.codex/skills/story-motion-studio`、`~/.cursor/skills/story-motion-studio`、`~/.gemini/config/skills/story-motion-studio` | 精准断开移除 |
+
+---
+
+## AI 配音与声学对齐字幕技术
+
+内置 `studio/voice/` 配音引擎，默认零显存即用，支持**从零做新视频时以音定画（Audio-First）**和**给已有 MP4 配音拟合（Fit-Video）**两条路线，无需 Whisper/ASR 对齐模型或系统预装 `ffmpeg`：
+
+- **双模式对轨**：新建视频（剧本含 `vo`）先合成每镜 WAV 再反算 `beat.dur`，零截断零错位；已有 MP4 超长句自动用 `ffmpeg atempo` 无变调压缩拟合（`> 1.25×` 告警）。
+- **发音清洗与五道声学门禁**：单遍占位替换字典（[pronunciation.json](studio/voice/pronunciation.json)）解决 `π0.5`、`CCF-A`、`1080p30`、`225×` 等误读；自动裁首尾静音、防爆音、检静音/语速异常并换种子重试，统一响度至 `-16 LUFS`（`44100 Hz` 立体声纯净头 WAV + `192k` MP3）。
+- **声学能量谷吸附字幕 & 跨平台硬烧录**：在每镜真实 WAV 的 10ms RMS 曲线（切分点 `±0.45s`）寻谷底吸附气口，同步导出 `SRT` 与 `ASS`；按实际分辨率动态算字号/边距，Windows 用微软雅黑、macOS 用苹方、Linux 自动挂载仓库内置 `NotoSansSC-VF.ttf`（切 `cwd` 规避中文路径报错）。
+- **Foley / 原音自动闪避 + 单镜增量缓存**：用 `sidechaincompress` 在人声出现时自动压低背景拟音；按文本/音色/语速/种子做 SHA-256 缓存，改一句台词只重跑那一镜。
+
+| 后端 (`provider`) | 特点 | 适用场景 |
+| :--- | :--- | :--- |
+| **`edge`**（默认） | 微软神经语音，零显存，内置 3 次超时退避重试 | 零配置快速出片与试听 |
+| **`kokoro`** | `Kokoro-82M-v1.1-zh` ONNX，100% 离线开源 | 无网环境纯 CPU 合成 |
+| **`qwen3_tts`** | `Qwen3-TTS-12Hz-0.6B`，6GB 卡强制 `float16` 克隆 | 固定个人/品牌音色 |
+| **`openai_compat`** | 对接任意 `/v1/audio/speech` 服务 | 自建集群或商业 API |
+| **`mock`** | 纯 NumPy 确定性测试语音 | 离线/CI 冒烟测试 |
+
+完整原理、参数说明、`voice` 剧本写法与可选离线后端安装步骤见 **[docs/VOICE_AND_SUBTITLES.md](docs/VOICE_AND_SUBTITLES.md)**。
 
 ---
 
@@ -174,6 +195,7 @@ story-motion-studio/
 ├── docs/
 │   ├── DATAFLOW.md            # 8 阶段完整确定性数据流、跨机复刻与维护 SOP
 │   ├── REVIEW_RUBRIC.md       # 六维定性自我审片标准与门禁自修速查表
+│   ├── VOICE_AND_SUBTITLES.md # AI 配音引擎、声学谷字幕对齐与 5 后端技术说明
 │   ├── BLENDER_STUDIO_GUIDE.md # Blender 5.3 明快棚拍 3D 资产制作规范
 │   └── PROMPT_FOR_ANY_MODEL.md # 给任意网页大模型即贴即用的单次制片提示词
 ├── showcase/                  # 示范成片 MP4（π0.5 论文精读）与预览拼图

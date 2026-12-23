@@ -20,6 +20,8 @@ flowchart LR
   S6 --> S7["7. 拼图与三时刻审片图<br/>contact_sheet.py → _sheet & _audit"]
   S7 --> S8["8. 定性自审 + 多轮打磨<br/>review_v3.py + REVIEW_RUBRIC"]
   S8 -. "制作人批注改单镜" .-> S1
+  VO["可选: Audio-First AI 配音<br/>studio/voice/ (SHA-256 缓存)"] -. "反算镜长 dur" .-> S3
+  VO -. "人声轨 + SRT/ASS 字幕" .-> S6
   B3D["可选: blender_pi05.py<br/>或内置 12 套预烘焙 3D"] -.-> S3
 ```
 
@@ -30,7 +32,7 @@ flowchart LR
 | `3. 装配` | JSON + `shots/*.html` + `themes/` + `motion.js` | `engine/build.py` | `build/_gen_<slug>_NN.html` | 纯数据注入 `window.SHOT`，自动注入下镜 `outWipe` |
 | `4. 质检` | `build/_gen_*.html` | `engine/qa.mjs` | 8 时刻着墨检测结果 | 实测字形着墨边界，防出画/裁切/重叠/撞字幕 |
 | `5. 增量渲染` | 通过质检的 HTML + SHA-256 | `compose_v3.py` + `render_cdp.mjs` | `out/_gen_<slug>_NN.mp4` | 单镜 SHA-256 命中即跳过重渲；未命中按 `tl.time(t)` 逐帧截屏 |
-| `6. 音画封装` | 各镜 MP4 + 音效事件表 | `score_v3.py` + `ffmpeg` | `out/compose_<slug>.mp4` | 固定 RNG 种子合成木琴+Foley，`-c:v copy` 无损拼接 |
+| `6. 音画封装` | 各镜 MP4 + 音效事件表（+ 可选 `vo` 配音轨与字幕） | `score_v3.py` + `studio/voice/` + `ffmpeg` | `out/compose_<slug>.mp4`（+ `.srt`/`.ass`） | 固定 RNG 合成木琴+Foley；含 `vo` 时先以音定画、再做 `sidechaincompress` 闪避混音与跨平台硬字幕烧录（详见 [VOICE_AND_SUBTITLES.md](VOICE_AND_SUBTITLES.md)） |
 | `7. 双图抽帧` | 成品 MP4 + 每镜时长 | `engine/contact_sheet.py` | `_sheet.png` + `3×N` `_audit.png` | 黄金帧总览 + 每镜 `22%/62%/88%` 三时刻全周期图 |
 | `8. 自我审片` | 剧本 + QA JSON + `_audit.png` | `engine/review_v3.py` + Agent | `out/compose_<slug>_review.md` | 对照 [REVIEW_RUBRIC.md](REVIEW_RUBRIC.md) 六维自检，0 FAIL 才呈递制作人打磨 |
 

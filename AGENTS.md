@@ -38,6 +38,7 @@
 
 - 交互式 Agent 技能说明：[SKILL.md](SKILL.md)
 - 成片定性审片六维标准与自修指南：[docs/REVIEW_RUBRIC.md](docs/REVIEW_RUBRIC.md)
+- AI 配音与声学对齐字幕技术说明：[docs/VOICE_AND_SUBTITLES.md](docs/VOICE_AND_SUBTITLES.md)
 - 一键安装与彻底卸载：[install.ps1](install.ps1) / [install.sh](install.sh) · [uninstall.ps1](uninstall.ps1) / [uninstall.sh](uninstall.sh)
 - 7 阶段数据流与跨机复刻：[docs/DATAFLOW.md](docs/DATAFLOW.md)
 - Blender 5.3 明快棚拍 3D 规范：[docs/BLENDER_STUDIO_GUIDE.md](docs/BLENDER_STUDIO_GUIDE.md)
