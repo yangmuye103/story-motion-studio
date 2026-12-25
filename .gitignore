@@ -16,4 +16,5 @@ studio/engine/__pycache__/
 studio/voice/__pycache__/
 models/
 *.wav
+!studio/voice/presets/**/*.wav
 *.mp3

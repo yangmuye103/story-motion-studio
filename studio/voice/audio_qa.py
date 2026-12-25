@@ -501,3 +501,100 @@ def write_ass(
             safe_txt = text.replace("{", "(").replace("}", ")")
             f.write(f"Dialogue: 0,{_fmt_ass_time(s)},{_fmt_ass_time(e)},Default,,0,0,0,,{safe_txt}\n")
     return out_ass, fonts_dir
+
+
+def measure_floor_db(wav_path: str) -> Dict[str, float]:
+    """测量 20ms 帧底噪分位（p05/p10）与整体 RMS，用于拦截带房间混响的参考音/合成音。"""
+    data, sr = sf.read(wav_path, dtype="float32")
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    hop = max(1, int(0.02 * sr))
+    nf = len(data) // hop
+    if nf < 5:
+        return {"p05_db": -120.0, "p10_db": -120.0, "rms_db": -120.0, "dur": round(len(data) / max(sr, 1), 3)}
+    fr = np.sqrt(np.mean(data[: nf * hop].reshape(nf, hop) ** 2, axis=1) + 1e-12)
+    rms = float(np.sqrt(np.mean(data ** 2) + 1e-12))
+    return {
+        "p05_db": round(_dbfs(float(np.percentile(fr, 5))), 1),
+        "p10_db": round(_dbfs(float(np.percentile(fr, 10))), 1),
+        "rms_db": round(_dbfs(rms), 1),
+        "dur": round(len(data) / sr, 3),
+    }
+
+
+def split_single_take_by_valleys(
+    take_wav: str,
+    spoken_texts: List[str],
+    out_prefix: str,
+    search_win: float = 1.25,
+) -> Tuple[List[str], List[float], List[float]]:
+    """按 80ms 平滑 RMS 停顿谷将整段连续录音切回多镜片段，选取最长静音段中点避免切字。"""
+    data, sr = sf.read(take_wav, dtype="float32")
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    hop = max(1, int(round(0.01 * sr)))
+    nf = len(data) // hop
+    rms = np.sqrt(np.mean(data[: nf * hop].reshape(nf, hop) ** 2, axis=1) + 1e-12)
+    smooth = np.convolve(rms, np.ones(8, dtype=np.float32) / 8.0, mode="same")
+
+    active = np.where(smooth > (10.0 ** (-42.0 / 20.0)))[0]
+    t_start = max(0.0, float(active[0]) * 0.01 - 0.03) if len(active) else 0.0
+    t_end = min(len(data) / sr, float(active[-1] + 1) * 0.01 + 0.06) if len(active) else len(data) / sr
+
+    weights = [max(1.0, visual_char_count(t)) for t in spoken_texts]
+    total_w = sum(weights)
+
+    cuts = [t_start]
+    valleys_db: List[float] = []
+    acc = 0.0
+    min_seg = max(0.6, min(1.8, (t_end - t_start) / (len(spoken_texts) * 2.5)))
+    for w in weights[:-1]:
+        acc += w
+        est = t_start + (t_end - t_start) * (acc / total_w)
+        lo = max(cuts[-1] + min_seg, est - search_win)
+        hi = min(t_end - min_seg, est + search_win)
+        i_lo = max(0, int(round(lo / 0.01)))
+        i_hi = min(nf - 1, int(round(hi / 0.01)))
+        if i_hi <= i_lo:
+            cut_t = est
+            v_db = -20.0
+        else:
+            seg = smooth[i_lo : i_hi + 1]
+            v_min = float(np.min(seg))
+            v_db = round(_dbfs(v_min), 1)
+            thresh = max(v_min * 2.0, 10.0 ** (-38.0 / 20.0))
+            quiet_idx = np.where(seg <= thresh)[0]
+            if len(quiet_idx) > 0:
+                runs: List[Tuple[int, int]] = []
+                r0 = int(quiet_idx[0])
+                prev = r0
+                for q_raw in quiet_idx[1:]:
+                    q = int(q_raw)
+                    if q <= prev + 2:
+                        prev = q
+                    else:
+                        runs.append((r0, prev))
+                        r0 = q
+                        prev = q
+                runs.append((r0, prev))
+                best_run = max(
+                    runs,
+                    key=lambda r: (r[1] - r[0], -float(np.mean(seg[r[0] : r[1] + 1]))),
+                )
+                cut_t = (i_lo + (best_run[0] + best_run[1]) / 2.0) * 0.01
+                v_db = round(_dbfs(float(np.min(seg[best_run[0] : best_run[1] + 1]))), 1)
+            else:
+                cut_t = (i_lo + int(np.argmin(seg))) * 0.01
+        cuts.append(cut_t)
+        valleys_db.append(v_db)
+    cuts.append(t_end)
+
+    paths: List[str] = []
+    for i in range(len(spoken_texts)):
+        s0 = max(0, int(round(cuts[i] * sr)))
+        s1 = min(len(data), int(round(cuts[i + 1] * sr)))
+        out_p = f"{out_prefix}_{i + 1:02d}_raw.wav"
+        os.makedirs(os.path.dirname(os.path.abspath(out_p)), exist_ok=True)
+        sf.write(out_p, data[s0:s1], sr, subtype="PCM_16")
+        paths.append(out_p)
+    return paths, cuts, valleys_db

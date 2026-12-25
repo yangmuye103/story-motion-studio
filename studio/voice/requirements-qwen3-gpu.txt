@@ -1,3 +1,0 @@
-qwen-tts>=0.0.5
-accelerate>=1.0.0
-huggingface-hub>=0.26.0

@@ -75,24 +75,19 @@ curl -fsSL https://raw.githubusercontent.com/yangmuye103/story-motion-studio/mai
 
 ---
 
-## AI 配音与声学对齐字幕技术
+## AI 配音与声学对齐字幕（Breeze TTS 2）
 
-内置 `studio/voice/` 配音引擎，默认零显存即用，支持**从零做新视频时以音定画（Audio-First）**和**给已有 MP4 配音拟合（Fit-Video）**两条路线，无需 Whisper/ASR 对齐模型或系统预装 `ffmpeg`：
+内置 `studio/voice/` 配音引擎与 **256 KB 锁定母带 `explainer_gold`（黄金语速科普女解说）**，已移除旧版 `edge-tts` / `kokoro` / `qwen3_tts` / `openai_compat` 后端。支持**从零做新视频时以音定画（Audio-First）**和**给已有 MP4 配音拟合（Fit-Video）**两条路线，无需 PyTorch 环境、Whisper 对齐模型或系统预装 `ffmpeg`：
 
-- **双模式对轨**：新建视频（剧本含 `vo`）先合成每镜 WAV 再反算 `beat.dur`，零截断零错位；已有 MP4 超长句自动用 `ffmpeg atempo` 无变调压缩拟合（`> 1.25×` 告警）。
-- **发音清洗与五道声学门禁**：单遍占位替换字典（[pronunciation.json](studio/voice/pronunciation.json)）解决 `π0.5`、`CCF-A`、`1080p30`、`225×` 等误读；自动裁首尾静音、防爆音、检静音/语速异常并换种子重试，统一响度至 `-16 LUFS`（`44100 Hz` 立体声纯净头 WAV + `192k` MP3）。
-- **声学能量谷吸附字幕 & 跨平台硬烧录**：在每镜真实 WAV 的 10ms RMS 曲线（切分点 `±0.45s`）寻谷底吸附气口，同步导出 `SRT` 与 `ASS`；按实际分辨率动态算字号/边距，Windows 用微软雅黑、macOS 用苹方、Linux 自动挂载仓库内置 `NotoSansSC-VF.ttf`（切 `cwd` 规避中文路径报错）。
-- **Foley / 原音自动闪避 + 单镜增量缓存**：用 `sidechaincompress` 在人声出现时自动压低背景拟音；按文本/音色/语速/种子做 SHA-256 缓存，改一句台词只重跑那一镜。
+- **一键复刻**：换机运行 `dub.ps1` / `dub.sh` 或 `compose_v3.py` 时，首次会自动下载 `Breeze-TTS-2.cpp` `v0.1.7` 预编译 Vulkan 二进制（~70 MB）和 `breeze-tts-2-q8_0.gguf`（3.32 GB，可选 `--quant q4_k` 2.4 GB）到 `models/breeze-tts/`；也可先跑 `python studio/voice/providers.py --setup` 或用 `BREEZE_CLI` / `BREEZE_MODEL` 复用已有文件。
+- **整段一条过 + 80ms 停顿谷切镜**：默认 `singleTake: true`、`cfgScale: 1.0`、`seed: 7`，一次合成整片台词再按平滑静音谷切回各镜，实测典型底噪与句间切口均为 `-120.0 dB`（无回音、无“念闪卡”断层），全程 `1.00×` 原速。
+- **发音清洗与母带规范**：单遍占位替换字典（[pronunciation.json](studio/voice/pronunciation.json)）解决 `π0.5`、`CCF-A`、`1080p30`、`225×` 等误读；自动校验 `p05 <= -60 dB` 干声底噪与语速异常，统一 `-16 LUFS`（`44100 Hz` 立体声纯净头 WAV + `192k` MP3），并用 `sidechaincompress` 对背景拟音做 `-9.5 dB` 自动闪避。
+- **声学能量谷吸附字幕 & 跨平台硬烧录**：在各镜真实 WAV 的 10ms RMS 曲线寻谷底吸附气口，同步导出 `SRT` 与 `ASS`；Windows 用微软雅黑、macOS 用苹方、Linux 自动挂载内置 `NotoSansSC-VF.ttf`。
+- **自定义克隆与测试兜底**：传 `--ref-audio` + `--ref-text` 可换用任意 5–10 秒真人干声；`--provider mock` 仅供离线/CI 冒烟测试。
 
-| 后端 (`provider`) | 特点 | 适用场景 |
-| :--- | :--- | :--- |
-| **`edge`**（默认） | 微软神经语音，零显存，内置 3 次超时退避重试 | 零配置快速出片与试听 |
-| **`kokoro`** | `Kokoro-82M-v1.1-zh` ONNX，100% 离线开源 | 无网环境纯 CPU 合成 |
-| **`qwen3_tts`** | `Qwen3-TTS-12Hz-0.6B`，6GB 卡强制 `float16` 克隆 | 固定个人/品牌音色 |
-| **`openai_compat`** | 对接任意 `/v1/audio/speech` 服务 | 自建集群或商业 API |
-| **`mock`** | 纯 NumPy 确定性测试语音 | 离线/CI 冒烟测试 |
+> 许可提示：`Breeze-TTS-2.cpp` 运行时为 Apache-2.0；Breeze TTS 2 模型权重仅限**研究与非商业用途**。
 
-完整原理、参数说明、`voice` 剧本写法与可选离线后端安装步骤见 **[docs/VOICE_AND_SUBTITLES.md](docs/VOICE_AND_SUBTITLES.md)**。
+完整复刻步骤、硬件回退（`--device te-cpu` / `cpu`）与参数说明见 **[docs/VOICE_AND_SUBTITLES.md](docs/VOICE_AND_SUBTITLES.md)**。
 
 ---
 
@@ -188,21 +183,21 @@ story-motion-studio/
 ├── uninstall.ps1 / uninstall.sh # Windows / macOS / Linux 一键 0 残留彻底卸载（4 大类全清）
 ├── SKILL.md                   # AI Agent 核心技能指令（内容解析→选模板→质检→出片）
 ├── AGENTS.md / CLAUDE.md      # 跨模型统一制片铁律（Codex / Cursor / Claude Code / Antigravity）
-├── requirements.txt           # Python 依赖（numpy + imageio-ffmpeg + soundfile + edge-tts）
-├── dub.ps1 / dub.sh           # 跨平台一键视频配音 + 字幕对齐入口
+├── requirements.txt           # Python 依赖（numpy + imageio-ffmpeg + soundfile）
+├── dub.ps1 / dub.sh           # 跨平台一键 Breeze TTS 2 视频配音 + 字幕对齐入口
 ├── NOTICE.md                  # 第三方字体与运行时归属说明
 ├── index.html                 # GitHub Pages 入口（直达 133 实例在线画廊）
 ├── docs/
 │   ├── DATAFLOW.md            # 8 阶段完整确定性数据流、跨机复刻与维护 SOP
 │   ├── REVIEW_RUBRIC.md       # 六维定性自我审片标准与门禁自修速查表
-│   ├── VOICE_AND_SUBTITLES.md # AI 配音引擎、声学谷字幕对齐与 5 后端技术说明
+│   ├── VOICE_AND_SUBTITLES.md # Breeze TTS 2 配音、explainer_gold 母带复刻与字幕对齐指南
 │   ├── BLENDER_STUDIO_GUIDE.md # Blender 5.3 明快棚拍 3D 资产制作规范
 │   └── PROMPT_FOR_ANY_MODEL.md # 给任意网页大模型即贴即用的单次制片提示词
 ├── showcase/                  # 示范成片 MP4（π0.5 论文精读）与预览拼图
 └── studio/                    # 100% 自包含确定性代码动效核心引擎
     ├── schema/                # v3_film.schema.json 严格剧本契约
     ├── engine/                # doctor / validate / build / compose_v3 / review_v3 / contact_sheet / gallery / qa / score_v3 / registry
-    ├── voice/                 # AI 配音 Harness（多后端适配、发音词典、声学质检、自动闪避、SRT/ASS 对齐）
+    ├── voice/                 # Breeze TTS 2 配音 Harness（presets/explainer_gold 锁定母带、停顿谷切镜、SRT/ASS 对齐）
     ├── runtime/               # 内置 NotoSansSC 字体、GSAP、Three.js、v3_transitions、render_cdp.mjs、package.json
     ├── assets/                # 12 套共 1,500 帧预烘焙 Blender 3D 序列帧 + 3 张快闪实拍摄影素材
     ├── shots/                 # 88 类 QA 通过的参数化 HTML 动效模板

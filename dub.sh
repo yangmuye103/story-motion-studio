@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# story-motion-studio 跨平台一键视频配音 + 字幕对齐入口（macOS / Linux）
+# story-motion-studio 一键 Breeze TTS 2 视频配音 + 字幕对齐入口（macOS / Linux）
+# 内置 explainer_gold（黄金语速科普女解说）256 KB 锁定母带；首次使用自动下载预编译运行库与 GGUF 权重。
 # 用法：
 #   bash dub.sh --demo
-#   bash dub.sh --video demo.mp4 --script lines.txt --voice 男声
-#   bash dub.sh --video demo.mp4 --text "第一句。第二句。" --voice 女声
+#   bash dub.sh --video demo.mp4 --script lines.txt
+#   bash dub.sh --video demo.mp4 --text "第一句。第二句。"
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
@@ -24,10 +25,15 @@ DEMO=0
 VIDEO=""
 SCRIPT=""
 TEXT=""
-VOICE="男声"
-PROVIDER="edge"
+VOICE="explainer_gold"
+PROVIDER="breeze"
+QUANT="q8_0"
+REF_AUDIO=""
+REF_TEXT=""
+DEVICE="auto"
+PER_BEAT=0
 BGM=""
-BGM_GAIN="-8.0"
+BGM_GAIN="-9.5"
 BURN_SUBS=1
 MUTE_VIDEO=0
 VER="v1"
@@ -40,6 +46,11 @@ while [ $# -gt 0 ]; do
     --text) TEXT="$2"; shift 2 ;;
     --voice) VOICE="$2"; shift 2 ;;
     --provider) PROVIDER="$2"; shift 2 ;;
+    --quant) QUANT="$2"; shift 2 ;;
+    --ref-audio) REF_AUDIO="$2"; shift 2 ;;
+    --ref-text) REF_TEXT="$2"; shift 2 ;;
+    --device) DEVICE="$2"; shift 2 ;;
+    --per-beat) PER_BEAT=1; shift ;;
     --bgm) BGM="$2"; shift 2 ;;
     --bgm-gain-db) BGM_GAIN="$2"; shift 2 ;;
     --no-burn-subs) BURN_SUBS=0; shift ;;
@@ -65,7 +76,10 @@ if [ -n "$SCRIPT" ]; then
 else
   ARGS+=(--text "$TEXT")
 fi
-ARGS+=(--provider "$PROVIDER" --ver "$VER" --speaker "$VOICE")
+ARGS+=(--provider "$PROVIDER" --speaker "$VOICE" --quant "$QUANT" --device "$DEVICE" --ver "$VER")
+[ -n "$REF_AUDIO" ] && ARGS+=(--ref-audio "$REF_AUDIO")
+[ -n "$REF_TEXT" ] && ARGS+=(--ref-text "$REF_TEXT")
+[ "$PER_BEAT" -eq 1 ] && ARGS+=(--per-beat)
 if [ -n "$VIDEO" ]; then
   ARGS+=(--video "$VIDEO" --mode fit-video)
   [ "$BURN_SUBS" -eq 1 ] && ARGS+=(--burn-subs)

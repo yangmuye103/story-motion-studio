@@ -107,8 +107,7 @@ def check_all():
     vpy = venv_python()
     for mod, label, desc in [
         ("numpy", "Python numpy", "信号与物理 Foley 配乐"),
-        ("soundfile", "Python soundfile", "AI 配音 WAV 读写与声学质检"),
-        ("edge_tts", "Python edge-tts", "在线神经语音配音（零显存即用）"),
+        ("soundfile", "Python soundfile", "Breeze TTS 2 WAV 读写与声学质检"),
     ]:
         if vpy:
             ok_m, _ = run_cmd([vpy, "-c", f"import {mod}"])
@@ -170,6 +169,30 @@ def check_all():
             total_assets += sum(1 for f in files if f.lower().endswith((".jpg", ".jpeg", ".png")))
     report("预烘焙 3D 与实拍素材", total_assets >= 1500, f"{total_assets} 个离线素材（12 套 Blender 3D + 快闪摄影卡，免装 Blender）",
            "确认完整拉取了 studio/assets/ 目录")
+
+    # 8.5 Built-in Breeze TTS 2 voice preset & optional runtime/model status
+    preset_dir = os.path.join(STUDIO, "voice", "presets", "explainer_gold")
+    preset_ok = (
+        os.path.isfile(os.path.join(preset_dir, "explainer_gold.wav"))
+        and os.path.isfile(os.path.join(preset_dir, "explainer_gold.breeze"))
+        and os.path.isfile(os.path.join(preset_dir, "preset.json"))
+    )
+    report("Breeze 预设音色", preset_ok,
+           "explainer_gold 母带已内置（256 KB，换机直接复刻）" if preset_ok else "缺少 studio/voice/presets/explainer_gold/",
+           "确认完整拉取了 studio/voice/presets/ 目录")
+
+    breeze_cli = os.environ.get("BREEZE_CLI") or shutil.which("breeze-cli") or shutil.which("breeze-cli.exe")
+    breeze_bin_root = os.path.join(REPO, "models", "breeze-tts", "bin")
+    if not breeze_cli and os.path.isdir(breeze_bin_root):
+        for r_dir, _, r_files in os.walk(breeze_bin_root):
+            for nm in ("breeze-cli.exe", "breeze-cli"):
+                if nm in r_files:
+                    breeze_cli = os.path.join(r_dir, nm)
+                    break
+    breeze_model = os.environ.get("BREEZE_MODEL") or os.path.join(REPO, "models", "breeze-tts", "models", "breeze-tts-2-q8_0.gguf")
+    breeze_ready = bool(breeze_cli and os.path.isfile(breeze_cli) and os.path.isfile(breeze_model))
+    print(f"  [{'OK  ' if breeze_ready else 'OPT '}] {'Breeze TTS 2':<18s} "
+          f"{'已就绪 (' + breeze_model + ')' if breeze_ready else '未下载（首次配音自动拉取 ~70MB 运行时 + 3.3GB Q8_0，或运行 python studio/voice/providers.py --setup）'}")
 
     # 9. Optional Blender
     bl = shutil.which("blender") or next(

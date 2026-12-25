@@ -47,7 +47,7 @@ description: 一键安装即用的确定性 AI 视频制作技能：输入任意
 2. 将剧本写入 `<SKILL_DIR>/studio/content/<slug>.json`，遵守红线：
    - **默认画风锁定单一家族**（不把 `fast-launch` 与 `brik-v3` 或卡通元素与写实摄影生硬混拼）。
    - 默认中文屏幕讲解、16:9（`1920×1080`）、`30fps`、**所有画面文字严禁末尾中文句号（`。`）**。
-   - **需要 AI 配音 + 同步字幕时**（用户 prompt 提到配音、口播、解说、旁白或字幕）：直接在剧本顶层加入 `"voice": {"provider":"edge","speaker":"男声","speed":1.05,"burnSubs":true}`，并在每个镜头里写 `"vo": "本镜口播文案。"`（口播字段允许句尾句号，自动过发音词典清洗）。音色别名支持：`男声`/`沉稳`、`女声`/`知性`、`解说`/`新闻`、`温暖女声`；也可通过 `--voice` / `--provider` 覆盖，`--no-vo` 关配音，`--no-subs` 关硬字幕。
+   - **需要 AI 配音 + 同步字幕时**（用户 prompt 提到配音、口播、解说、旁白或字幕）：直接在剧本顶层加入 `"voice": {"provider":"breeze","speaker":"explainer_gold","quant":"q8_0","singleTake":true,"seed":7,"burnSubs":true,"bgmGainDb":-9.5,"maxSubChars":16}`，并在每个镜头里写 `"vo": "本镜口播文案。"`（口播字段允许句尾句号，自动过发音词典清洗）。默认走内置锁定母带 `explainer_gold`（约 `4.4 字/s` 干声科普女解说）；首次运行自动下载 `Breeze-TTS-2.cpp` 运行时与 GGUF 权重。也可通过 `--voice` / `--provider`（`breeze` / `mock`）覆盖，`--no-vo` 关配音，`--no-subs` 关硬字幕。
    - **用户只需要无声屏幕讲解版时**：省略 `vo` 字段即可，行为完全保持纯净 Foley 配乐。
    - 相邻镜头注意撞色交替（避免连续 3 镜相同底色）。
 3. 在 `<SKILL_DIR>/studio` 执行校验与首轮出片（带版本号 `--ver v1`）：
@@ -63,14 +63,14 @@ description: 一键安装即用的确定性 AI 视频制作技能：输入任意
 
 ```powershell
 # Windows（PowerShell）
-powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/dub.ps1" -Video "<视频.mp4>" -Text "第一句。第二句。" -Voice 男声
-powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/dub.ps1" -Video "<视频.mp4>" -Script "<台词.txt或.json>" -Voice 女声
+powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/dub.ps1" -Video "<视频.mp4>" -Text "第一句。第二句。"
+powershell -ExecutionPolicy Bypass -File "<SKILL_DIR>/dub.ps1" -Video "<视频.mp4>" -Script "<台词.txt或.json>"
 ```
 
 ```bash
 # macOS / Linux
-bash "<SKILL_DIR>/dub.sh" --video "<视频.mp4>" --text "第一句。第二句。" --voice 男声
-bash "<SKILL_DIR>/dub.sh" --video "<视频.mp4>" --script "<台词.txt或.json>" --voice 女声
+bash "<SKILL_DIR>/dub.sh" --video "<视频.mp4>" --text "第一句。第二句。"
+bash "<SKILL_DIR>/dub.sh" --video "<视频.mp4>" --script "<台词.txt或.json>"
 ```
 
 > 自动按视频时长与字数比例切槽、超长句 `atempo` 无变调压缩拟合、保留原片音轨并自动闪避、跨平台字体自适应烧录字幕（Windows 微软雅黑 / macOS 苹方 / Linux 自动挂仓库内置 `NotoSansSC-VF.ttf`）。参考完整配音示范剧本：`<SKILL_DIR>/studio/content/v3_showcase_vo.json`。

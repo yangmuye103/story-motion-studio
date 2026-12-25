@@ -40,22 +40,62 @@
     },
     "voice": {
       "type": "object",
-      "description": "可选 AI 配音与字幕配置；任意镜头包含 vo 时自动启用 Audio-First 配音与声学谷字幕对齐",
+      "description": "可选 Breeze TTS 2 配音与声学谷字幕配置；任意镜头包含 vo 时自动启用 Audio-First 配音与整段一条过切镜",
       "properties": {
         "provider": {
           "type": "string",
-          "enum": ["edge", "kokoro", "qwen3_tts", "openai_compat", "mock"],
-          "default": "edge"
+          "enum": ["breeze", "mock"],
+          "default": "breeze"
         },
         "speaker": {
           "type": "string",
-          "description": "音色 ID 或中文别名（男声/女声/解说/温暖女声）"
+          "description": "预设音色（默认 explainer_gold）",
+          "default": "explainer_gold"
         },
-        "speed": {
+        "quant": {
+          "type": "string",
+          "enum": ["q8_0", "q4_k"],
+          "default": "q8_0"
+        },
+        "singleTake": {
+          "type": "boolean",
+          "default": true
+        },
+        "cfgScale": {
           "type": "number",
           "minimum": 0.5,
-          "maximum": 1.8,
-          "default": 1.05
+          "maximum": 8.0,
+          "default": 1.0
+        },
+        "seed": {
+          "type": "integer",
+          "default": 7
+        },
+        "refAudio": {
+          "type": "string"
+        },
+        "refText": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "device": {
+          "type": "string",
+          "enum": ["auto", "te-cpu", "cpu"],
+          "default": "auto"
+        },
+        "leadPad": {
+          "type": "number",
+          "default": 0.08
+        },
+        "trailPad": {
+          "type": "number",
+          "default": 0.14
+        },
+        "padAfter": {
+          "type": "number",
+          "default": 0.24
         },
         "burnSubs": {
           "type": "boolean",
@@ -63,13 +103,13 @@
         },
         "bgmGainDb": {
           "type": "number",
-          "default": -8.0
+          "default": -9.5
         },
         "maxSubChars": {
           "type": "integer",
           "minimum": 8,
           "maximum": 30,
-          "default": 18
+          "default": 16
         },
         "pronunciation": {
           "type": "object",

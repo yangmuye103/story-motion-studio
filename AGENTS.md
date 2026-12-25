@@ -4,7 +4,7 @@
 
 ## 1. 三门禁标准工作流
 
-1. **先静默体检**：进入本仓库或技能目录后先跑 `python studio/engine/doctor.py`；首次缺依赖（`numpy` / `imageio-ffmpeg` / `soundfile` / `edge-tts` / `puppeteer-core`）时自动执行 `python studio/engine/doctor.py --install`。
+1. **先静默体检**：进入本仓库或技能目录后先跑 `python studio/engine/doctor.py`；首次缺依赖（`numpy` / `imageio-ffmpeg` / `soundfile` / `puppeteer-core`）时自动执行 `python studio/engine/doctor.py --install`。
 2. **门禁 1 · 创意对齐与分镜签字（先对方向再动工）**：
    - 解析用户资料（若有参考视频/网站/图片，先实测原画关键帧与配色/密度特征，禁止盲猜）。
    - 结合 `studio/engine/brik_v3_recipes.json` 与 `studio/engine/registry.json` 给出 **2–3 套有真实差异的模板方案**（锁定单一画风族 + 逐镜分镜草表），由制作人确认或增删后再开写剧本（仅当用户明确要求“直接一步出片”时可跳过等待确认）。

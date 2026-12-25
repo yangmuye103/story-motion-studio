@@ -1,0 +1,21 @@
+{
+  "id": "explainer_gold",
+  "name": "黄金语速科普女解说",
+  "description": "干声无混响、清晰明亮且带推进感的科普/讲解视频女旁白（约 4.4 字/s）",
+  "wav": "explainer_gold.wav",
+  "breeze": "explainer_gold.breeze",
+  "refText": "自动排版、弹性动画、逐帧稳定，让你每条视频都高级好看！",
+  "defaults": {
+    "provider": "breeze",
+    "quant": "q8_0",
+    "cfgScale": 1.0,
+    "seed": 7,
+    "singleTake": true,
+    "leadPad": 0.08,
+    "trailPad": 0.14,
+    "padAfter": 0.24,
+    "bgmGainDb": -9.5,
+    "maxSubChars": 16
+  },
+  "license": "Breeze TTS 2 model weights are for research and non-commercial use only; Breeze-TTS-2.cpp runtime is Apache-2.0."
+}
